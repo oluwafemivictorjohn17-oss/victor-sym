@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symbiotic Word Scramble</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background: #f0f4f4; }
+  h1 { color: #00796b; }
+  #letters, #slots { display: flex; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+  .letter, .slot { width: 50px; height: 50px; margin: 5px; display: flex; align-items: center; justify-content: center; font-size: 24px; border: 2px solid #00796b; border-radius: 5px; background: #fff; user-select: none; }
+  .slot { background: #e0f2f1; }
+</style>
+</head>
+<body>
+
+<h1>Symbiotic Word Scramble</h1>
+<p>Drag letters into the correct order:</p>
+
+<div id="slots"></div>
+<div id="letters"></div>
+<p id="message" style="font-size:20px; color:#00796b;"></p>
+
+<script>
+  const correctWord = "DELEGATORS";
+  let letters = correctWord.split("").sort(() => Math.random() - 0.5);
+
+  const slotsContainer = document.getElementById('slots');
+  const lettersContainer = document.getElementById('letters');
+  const message = document.getElementById('message');
+
+  function createSlots() {
+    slotsContainer.innerHTML = "";
+    for(let i=0; i<correctWord.length; i++){
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      slot.dataset.index = i;
+      slot.addEventListener("dragover", e => e.preventDefault());
+      slot.addEventListener("drop", dropLetter);
+      slotsContainer.appendChild(slot);
+    }
+  }
+
+  function createLetters() {
+    lettersContainer.innerHTML = "";
+    letters.forEach(letter => {
+      const div = document.createElement("div");
+      div.className = "letter";
+      div.draggable = true;
+      div.textContent = letter;
+      div.addEventListener("dragstart", dragStart);
+      lettersContainer.appendChild(div);
+    });
+  }
+
+  let draggedLetter = null;
+
+  function dragStart(e) {
+    draggedLetter = e.target;
+  }
+
+  function dropLetter(e) {
+    if(!draggedLetter) return;
+    const slot = e.target;
+    if(slot.textContent === ""){
+      slot.textContent = draggedLetter.textContent;
+      draggedLetter.style.display = "none";
+      checkAnswer();
+    }
+  }
+
+  function checkAnswer() {
+    const userWord = Array.from(slotsContainer.children).map(slot => slot.textContent).join("");
+    if(userWord === correctWord){
+      message.textContent = "Correct! 🎉";
+      setTimeout(resetGame, 2000);
+    }
+  }
+
+  function resetGame() {
+    message.textContent = "";
+    letters = correctWord.split("").sort(() => Math.random() - 0.5);
+    createSlots();
+    createLetters();
+  }
+
+  createSlots();
+  createLetters();
+</script>
+
+</body>
+</html>
